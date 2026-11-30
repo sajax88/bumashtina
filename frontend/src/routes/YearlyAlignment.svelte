@@ -37,7 +37,11 @@
         return "изравнени"
     }
 
-    $: fetchActiveMonthsNumber(yearlyAlignmentForm.Year);
+    // The number of the active months is saved into the same form object, so the year is tracked separately:
+    // otherwise every response would start the next request for the active months, in an endless loop
+    let selectedYear: number;
+    $: selectedYear = yearlyAlignmentForm.Year;
+    $: fetchActiveMonthsNumber(selectedYear);
 
     onMount(() => {
         fetchActiveMonthsNumber(yearlyAlignmentForm.Year)
