@@ -110,7 +110,7 @@ func (f IncomeForm) Validate() (bool, string) {
 	if f.MonthIncomeCents > 0 && f.DayEnd == 0 && f.DayStart == 0 &&
 		(f.TaxedIncomeCents < f.TaxesConfig.MinInsuranceIncomeCents || f.TaxedIncomeCents > f.TaxesConfig.MaxInsuranceIncomeCents) {
 		return false, fmt.Sprintf(
-			"Осигурителният доход трябва да бъде между %.2f и %.2f EUR",
+			"Осигурителният доход трябва да бъде между %.2f и %.2f EUR.\nАко за този месец са важали други стойности на минималния и максималния осигурителен доход, променете ги в \"Настройки\", въведете данните за месеца и след това върнете актуалните стойности.",
 			float64(f.TaxesConfig.MinInsuranceIncomeCents)/MoneyDivider,
 			float64(f.TaxesConfig.MaxInsuranceIncomeCents)/MoneyDivider,
 		)
