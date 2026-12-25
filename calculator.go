@@ -99,6 +99,10 @@ func (f IncomeForm) Validate() (bool, string) {
 		return false, fmt.Sprintf("Ако нямате приходи, но не сте спирали дейността, въведете минималния осигурителен доход.")
 	}
 
+	if !f.IsMonthSkipped && f.TaxedIncomeCents > f.TaxesConfig.MaxInsuranceIncomeCents {
+		return false, fmt.Sprintf("Осигурителният доход не може да е над максималния.\nАко за този месец са важали други стойности на минималния и максималния осигурителен доход, променете ги в \"Настройки\", въведете данните за месеца и след това върнете актуалните стойности.")
+	}
+
 	if f.Month < 1 || f.Month > 12 {
 		return false, fmt.Sprintf("Невалиден месец %d", f.Month)
 	}

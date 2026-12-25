@@ -62,6 +62,11 @@ func TestIncomeForm_Validate(t *testing.T) {
 			func() IncomeForm { f := validForm; f.DayEnd = 20; f.TaxedIncomeCents = 10000; return f }(),
 			true,
 		},
+		{
+			"Taxed income higher than max not allowed for month with DayStart/DayEnd",
+			func() IncomeForm { f := validForm; f.DayEnd = 20; f.TaxedIncomeCents = 300000; return f }(),
+			false,
+		},
 	}
 
 	for _, tt := range tests {
