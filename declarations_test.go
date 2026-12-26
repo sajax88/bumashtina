@@ -155,7 +155,63 @@ func TestMakeDeclarationOne(t *testing.T) {
 	}
 }
 
-// TODO: unit test for MakeDeclarationOneObliteration
+func TestMakeDeclarationOneObliteration(t *testing.T) {
+	tests := []struct {
+		name     string
+		form     IncomeForm
+		user     UserConfig
+		wantErr  bool
+		errMsg   string
+		expected []byte
+	}{
+		{
+			name: "Valid Input",
+			form: IncomeForm{
+				Month:             7,
+				Year:              2026,
+				TaxedIncomeCents:  206320,
+				DayStart:          0,
+				DayEnd:            0,
+				WorkDaysTotal:     22,
+				WorkDaysSickLeave: 2,
+				TaxesConfig:       GetDefaultTaxesConfig(),
+			},
+			user: UserConfig{
+				FirstName:  "Иван",
+				MiddleName: "Петров",
+				LastName:   "Иванов",
+				Egn:        "1234567890",
+				Bulstat:    "987654321",
+			},
+			wantErr:  false,
+			expected: readFileOrPanic("testdata/declaration_one_obliteration_valid.txt"),
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := MakeDeclarationOneObliteration(tt.form, tt.user)
+
+			if (err != nil) != tt.wantErr {
+				t.Errorf("MakeDeclarationOneObliteration() error = %v, wantErr %v", err, tt.wantErr)
+				return
+			}
+
+			if err != nil && tt.errMsg != "" && err.Error() != tt.errMsg {
+				t.Errorf("MakeDeclarationOneObliteration() error = %v, expected error message = %v", err.Error(), tt.errMsg)
+			}
+
+			// It's important to keep Windows line endings in the test data - that's how NRA expects them!
+			// If you see the diff in \r symbol, re-check if the test declaration file was not accidentally commited just with LF ending
+			if !tt.wantErr && !bytes.Equal(result, tt.expected) {
+				t.Errorf(
+					"MakeDeclarationOneObliteration() result is not equal to expected. Diff from expected: %v",
+					cmp.Diff(tt.expected, result),
+				)
+			}
+		})
+	}
+}
 
 func TestMakeDeclarationSix(t *testing.T) {
 	tests := []struct {
