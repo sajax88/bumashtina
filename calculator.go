@@ -42,6 +42,11 @@ type SocialSecurityParts struct {
 	HealthInsuranceCents int64
 }
 
+type DeclarationSixData struct {
+	SocialSecurityParts SocialSecurityParts
+	ByMonth             map[int16]SocialSecurityParts
+}
+
 type CalculatedTax struct {
 	IsCalculated       bool
 	TotalIncomeCents   int64

@@ -406,38 +406,49 @@ func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool, isO
 	return res
 }
 
-func (a *App) PreviewDeclarationSix(year int) SocialSecurityParts {
-	sums := SocialSecurityParts{}
+func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
+	d := DeclarationSixData{SocialSecurityParts{}, map[int16]SocialSecurityParts{}}
+
 	rows, err := GetDataFromFileForYear(a, year)
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
-		return sums
+		return d
 	}
 
 	personalData := a.LoadUserConfig()
 	if !personalData.isPopulated() {
 		ShowWarningDialog(a.ctx, "", "Попълнете личните си данни за да генерирате декларацията")
-		return sums
+		return d
 	}
 
 	if len(rows) == 0 {
 		ShowWarningDialog(a.ctx, "", "Няма въведени данни")
-		return sums
+		return d
 	}
 
+	sums := SocialSecurityParts{}
+
 	for _, f := range rows {
+		if f.IsMonthSkipped {
+			continue
+		}
+
 		paidSums := f.SocialSecurityReallyPaidParts
-		sums.PensionPartOneCents += paidSums.PensionPartOneCents
-		sums.PensionPartTwoCents += paidSums.PensionPartTwoCents
-		sums.HealthInsuranceCents += paidSums.HealthInsuranceCents
+		sums.PensionPartOneCents += paidSums.PensionPartOneCents   // ДОО
+		sums.PensionPartTwoCents += paidSums.PensionPartTwoCents   // ДЗПО
+		sums.HealthInsuranceCents += paidSums.HealthInsuranceCents // НЗОК
+
+		d.ByMonth[f.Month] = paidSums
 	}
+
+	d.SocialSecurityParts = sums
 
 	if sums.PensionPartOneCents == 0 {
 		ShowWarningDialog(a.ctx, "", "Няма данни за платени осигуровки")
-		return sums
+		return d
 	}
 
-	return sums
+	return d
 }
 
 func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts) string {

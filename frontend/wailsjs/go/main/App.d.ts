@@ -36,7 +36,7 @@ export function LoadUserConfig():Promise<main.UserConfig>;
 
 export function LoadWorkDaysForMonth(arg1:main.IncomeForm):Promise<main.WorkDaysParts>;
 
-export function PreviewDeclarationSix(arg1:number):Promise<main.SocialSecurityParts>;
+export function PreviewDeclarationSix(arg1:number):Promise<main.DeclarationSixData>;
 
 export function SaveDeclarationToFile(arg1:Array<number>,arg2:string):Promise<string>;
 
