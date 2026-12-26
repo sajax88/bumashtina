@@ -32,6 +32,7 @@
     let showSkippedMonthInfo = false;
     let showInsuranceIncomeInfo = false;
     let isCorrectionDecl1 = false;
+    let isObliterationDecl1 = false;
     let recalculateTaxedIncome = true;
 
     onMount(async () => {
@@ -117,7 +118,7 @@
     }
 
     function generateDeclarationOne(): void {
-        GenerateDeclarationOne(parseInt(form.Month), form.Year, isCorrectionDecl1);
+        GenerateDeclarationOne(parseInt(form.Month), form.Year, isCorrectionDecl1, isObliterationDecl1);
     }
 
     function buildFormPayload(): IncomeForm {

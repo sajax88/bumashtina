@@ -23,7 +23,6 @@ func MakeDeclarationOne(f IncomeForm, u UserConfig, s Settings, isCorrection boo
 	}
 
 	initials := strings.ToUpper(firstSymbol(u.FirstName) + firstSymbol(u.MiddleName))
-	endSymbol := ""
 
 	pensionPercentage := f.TaxesConfig.PensionPercentagePartOne
 	if s.IsPregnancyInsuranceEnabled {
@@ -92,6 +91,74 @@ func MakeDeclarationOne(f IncomeForm, u UserConfig, s Settings, isCorrection boo
 		correctionCode, // Код корекция: 1 - коригиране, 8 - заличаване
 		"NRAD12008",
 	}
+
+	return buildDeclarationOneFile(fields)
+}
+
+func MakeDeclarationOneObliteration(f IncomeForm, u UserConfig) ([]byte, error) {
+	initials := strings.ToUpper(firstSymbol(u.FirstName) + firstSymbol(u.MiddleName))
+
+	// При заличаване се попълват т. 1, 2, 3, 4, 5, 5.1, 6, 7 и 12 от декларацията.
+	fields := []string{
+		fmt.Sprintf("%d", f.Month),
+		fmt.Sprintf("%d", f.Year),
+		u.Bulstat,
+		u.Egn,
+		"0",
+		strings.ToUpper(u.LastName),
+		initials,
+		"12", // Самоосигуряващо се лице
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"0",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0.00",
+		"0",
+		"8", // Код корекция: 1 - коригиране, 8 - заличаване
+		"NRAD12008",
+	}
+	return buildDeclarationOneFile(fields)
+}
+
+func buildDeclarationOneFile(fields []string) ([]byte, error) {
+	endSymbol := ""
 
 	withQuotes := []int{2, 3, 5, 6, 18, 28, 30}
 	result := joinFields(fields, ",", withQuotes) + "\r\n" + endSymbol

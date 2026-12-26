@@ -24,8 +24,10 @@
     let month = parseInt(params.month);
     let year = parseInt(params.year);
     let isCorrectionDecl1 = false;
+    let isObliterationDecl1 = false;
 
     let showCorrectionInfo = false;
+    let showObliterationInfo = false;
 
     let taxesLabels;
     let showTaxesConfig = false;
@@ -70,7 +72,7 @@
     }
 
     function decl1(): void {
-        GenerateDeclarationOne(month, year, isCorrectionDecl1);
+        GenerateDeclarationOne(month, year, isCorrectionDecl1, isObliterationDecl1);
     }
 
     function showPaidInsuranceEditInput() {
@@ -94,6 +96,32 @@
             }
         });
     }
+
+    function toggleCorrectionCheckbox() {
+        if (isCorrectionDecl1 && isObliterationDecl1) {
+            isObliterationDecl1 = false
+        }
+    }
+
+    function toggleObliterationCheckbox() {
+        if (isCorrectionDecl1 && isObliterationDecl1) {
+            isCorrectionDecl1 = false
+        }
+    }
+
+    function toggleCorrectionInfo() {
+        showCorrectionInfo = !showCorrectionInfo
+        if (showCorrectionInfo) {
+            showObliterationInfo = false
+        }
+    }
+
+    function toggleObliterationInfo() {
+        showObliterationInfo = !showObliterationInfo
+        if (showObliterationInfo) {
+            showCorrectionInfo = false
+        }
+    }
 </script>
 
 <main>
@@ -110,24 +138,45 @@
                 </button>
 
                 <div class="form-group checkbox-group">
-                    <input id="isCorrectionDecl1" type="checkbox" bind:checked={isCorrectionDecl1} class="checkbox" />
+
+                    <input id="isCorrectionDecl1" type="checkbox" bind:checked={isCorrectionDecl1} on:change={toggleCorrectionCheckbox} class="checkbox" />
                     <label class='checkbox-label' for="isCorrectionDecl1">Коригираща декларация</label>
                     <button
                             type="button"
                             class="info-icon-btn"
-                            on:click={() => showCorrectionInfo = !showCorrectionInfo}
+                            on:click={() => toggleCorrectionInfo()}
                             aria-label="Информация"
                     >
                         <InfoIcon color="#444" size="16"/>
                     </button>
+
+                    <input id="isObliterationDecl1" type="checkbox" bind:checked={isObliterationDecl1} on:change={toggleObliterationCheckbox} class="checkbox margin-left-20" />
+                    <label class='checkbox-label' for="isObliterationDecl1">Заличаваща декларация</label>
+                    <button
+                            type="button"
+                            class="info-icon-btn"
+                            on:click={() => toggleObliterationInfo()}
+                            aria-label="Информация"
+                    >
+                        <InfoIcon color="#444" size="16"/>
+                    </button>
+
                     {#if showCorrectionInfo}
                         <div class="info-popup" transition:fade={{duration: 200}}>
                             Подава се за коригиране на вече подадени данни до 30 април на следваща година
                             (след това - само с разрешение на НАП/НОИ).<br>
                             Можете да коригирате само сумите, но не вид осигуряване, ЕГН, месец/година.
-                            За промяна на тези полета трябва да подадете заличаваща декларация и после отново стандартна декларация 1 с правилни полета.
+                            За промяна на тези полета трябва да подадете заличаваща декларация и после отново редовна декларация с правилни полета.
                         </div>
                     {/if}
+
+                    {#if showObliterationInfo}
+                        <div class="info-popup" transition:fade={{duration: 200}}>
+                            Подава се за заличаване на вече подадени данни до 30 април на следваща година
+                            (след това - само с разрешение на НАП/НОИ). След заличаване може да се подаде нова редовна декларация.<br>
+                        </div>
+                    {/if}
+
                 </div>
 
                 <div class="clearfix"></div>
@@ -319,5 +368,9 @@
 
     .btn-back:hover {
         color: #777777;
+    }
+
+    .margin-left-20 {
+        margin-left: 20px;
     }
 </style>
