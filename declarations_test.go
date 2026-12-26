@@ -155,6 +155,8 @@ func TestMakeDeclarationOne(t *testing.T) {
 	}
 }
 
+// TODO: unit test for MakeDeclarationOneObliteration
+
 func TestMakeDeclarationSix(t *testing.T) {
 	tests := []struct {
 		name                string

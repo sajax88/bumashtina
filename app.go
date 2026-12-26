@@ -348,11 +348,17 @@ func (a *App) DoYearlyAlignment(year int) YearlyAlignmentResult {
 	return result
 }
 
-func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool) string {
+func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool, isObliteration bool) string {
 	var res string
-	incomeForm, err := GetDataFromFileForMonth(a, month, year)
-	if err != nil {
-		return err.Error()
+
+	if isObliteration && isCorrection {
+		ShowErrorDialog(a.ctx, "", "Изберете корекция ИЛИ заличаване")
+		return ""
+	}
+
+	incomeForm, errForm := GetDataFromFileForMonth(a, month, year)
+	if errForm != nil {
+		return errForm.Error()
 	}
 
 	personalData := a.LoadUserConfig()
@@ -363,13 +369,29 @@ func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool) str
 		return ""
 	}
 
-	content, err := MakeDeclarationOne(incomeForm, personalData, settings, isCorrection)
+	var content []byte
+	var err error
+
+	if isObliteration {
+		content, err = MakeDeclarationOneObliteration(incomeForm, personalData)
+	} else {
+		content, err = MakeDeclarationOne(incomeForm, personalData, settings, isCorrection)
+	}
+
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""
 	}
 
-	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_1_%d_%02d", year, month))
+	var postfix string
+	if isCorrection {
+		postfix = "_correction"
+	}
+	if isObliteration {
+		postfix = "_obliteration"
+	}
+
+	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_1_%d_%02d%s", year, month, postfix))
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""
