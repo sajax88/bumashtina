@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {BookText, Check, CircleCheck, Eye, EyeOff, Save} from "lucide-svelte";
+    import {BookText, Check, CircleCheck, Eye, EyeOff, InfoIcon, Save} from "lucide-svelte";
     import {GenerateDeclarationSix, PreviewDeclarationSix} from "../../wailsjs/go/main/App";
     import {MONEY_DIVIDER} from "../constants";
     import {moneyToCents} from "../functions";
@@ -23,6 +23,9 @@
 
     let byMonth: Record<number, SocialSecurityParts> = [];
 
+    let isCorrectionDecl6 = false
+    let showDecl6CorrectionInfo = false
+
     function previewDeclarationSix(): void {
         PreviewDeclarationSix(declarationSixForm.Year).then(function (result) {
             if (result.SocialSecurityParts.PensionPartOneCents) {
@@ -41,7 +44,7 @@
             PensionPartTwoCents: moneyToCents(declarationSixValues.PensionPartTwo.toString()),
             HealthInsuranceCents: moneyToCents(declarationSixValues.HealthInsurance.toString()),
         }
-        GenerateDeclarationSix(declarationSixForm.Year, sums).then((result) => (declarationSixResult = result));
+        GenerateDeclarationSix(declarationSixForm.Year, sums, isCorrectionDecl6).then((result) => (declarationSixResult = result));
     }
 
     function toggleDeclarationSixMonthlyTable() {
@@ -78,6 +81,16 @@
                             class="paid-insurance-input" type="text"
                             bind:value={declarationSixValues.PensionPartOne}
                     />
+
+
+                        <button class="btn btn-small" id="button-view-declaration-six-table"
+                                on:click={toggleDeclarationSixMonthlyTable}>
+
+                            <span>
+                                {#if isTableByMonthDisplayed}<EyeOff color="#444" size="16"/>{:else}<Eye color="#444"
+                                                                                                         size="16"/>{/if}Данни по месеци
+                            </span>
+                        </button>
                     </div>
                     <div class="paid-insurance-row">
                         <label class="paid-insurance-label">ДЗПО: </label><input
@@ -93,19 +106,32 @@
                     </div>
 
                     <div id="declaration-six-buttons">
-                        <button class="btn btn-small" id="button-view-declaration-six-table"
-                                on:click={toggleDeclarationSixMonthlyTable}>
-
-                            <span>
-                                {#if isTableByMonthDisplayed}<EyeOff color="#444" size="16"/>{:else}<Eye color="#444"
-                                                                                                   size="16"/>{/if}Данни по месеци
-                            </span>
-                        </button>
 
                         <button class="btn btn-small" id="button-generate-declaration"
                                 on:click={generateDeclarationSix}>
                             <span><Save color="#444" size="20"/>Запази файл</span>
                         </button>
+
+
+                        <input id="isCorrectionDecl6" type="checkbox" bind:checked={isCorrectionDecl6} class="checkbox" />
+                        <label class='checkbox-label' id="label-decl6-correction" for="isCorrectionDecl6">Корекция</label>
+                        <button
+                                type="button"
+                                class="info-icon-btn"
+                                on:click={() => showDecl6CorrectionInfo = !showDecl6CorrectionInfo}
+                                aria-label="Информация"
+                        >
+                            <InfoIcon color="#444" size="16"/>
+                        </button>
+
+                        {#if showDecl6CorrectionInfo}
+                            <div class="info-popup" transition:fade={{duration: 200}}>
+                                Коригираща декларация 6 се подава до 30 април на следваща година
+                                (след това - само с разрешение на НАП/НОИ) за <b>намаляване</b> на размера на декларирани задължения.<br>
+                                При <b>увеличаване</b> на размера на декларирано задължение <b>не се подава</b> декларация с код корекция,
+                                а се подава нова декларация, в която се попълва само размерът на установената положителна разлика за съответното задължение.
+                               </div>
+                        {/if}
                     </div>
 
                     {#if isTableByMonthDisplayed}
@@ -171,6 +197,7 @@
     }
 
     #button-generate-declaration {
-        margin-left: 20px;
+        margin-right: 10px;
     }
+
 </style>

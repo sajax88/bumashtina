@@ -222,6 +222,7 @@ func TestMakeDeclarationSix(t *testing.T) {
 		wantErr             bool
 		errMsg              string
 		expected            []byte
+		isCorrectionDecl6   bool
 	}{
 		{
 			name: "Valid Input",
@@ -239,14 +240,17 @@ func TestMakeDeclarationSix(t *testing.T) {
 				PensionPartTwoCents:  52790,
 				HealthInsuranceCents: 84465,
 			},
-			wantErr:  false,
-			expected: readFileOrPanic("testdata/declaration_six_valid.txt"),
+			wantErr:           false,
+			expected:          readFileOrPanic("testdata/declaration_six_valid.txt"),
+			isCorrectionDecl6: false,
 		},
+
+		// TODO: correction case
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result, err := MakeDeclarationSix(tt.year, tt.user, tt.socialSecurityParts)
+			result, err := MakeDeclarationSix(tt.year, tt.user, tt.socialSecurityParts, tt.isCorrectionDecl6)
 
 			if (err != nil) != tt.wantErr {
 				t.Errorf("MakeDeclarationSix() returned unexpected error %v", err)

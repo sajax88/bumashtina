@@ -451,7 +451,7 @@ func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
 	return d
 }
 
-func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts) string {
+func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts, isCorrectionDecl6 bool) string {
 	var res string
 
 	personalData := a.LoadUserConfig()
@@ -465,13 +465,18 @@ func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts) string 
 		return ""
 	}
 
-	content, err := MakeDeclarationSix(year, personalData, sums)
+	content, err := MakeDeclarationSix(year, personalData, sums, isCorrectionDecl6)
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""
 	}
 
-	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_6_%d", year))
+	postfix := ""
+	if isCorrectionDecl6 {
+		postfix = "_correction"
+	}
+
+	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_6_%d%s", year, postfix))
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""

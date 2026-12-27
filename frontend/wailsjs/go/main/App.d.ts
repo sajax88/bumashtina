@@ -14,7 +14,7 @@ export function ExportData():Promise<string>;
 
 export function GenerateDeclarationOne(arg1:number,arg2:number,arg3:boolean,arg4:boolean):Promise<string>;
 
-export function GenerateDeclarationSix(arg1:number,arg2:main.SocialSecurityParts):Promise<string>;
+export function GenerateDeclarationSix(arg1:number,arg2:main.SocialSecurityParts,arg3:boolean):Promise<string>;
 
 export function GetActiveMonthsNumber(arg1:number):Promise<number>;
 

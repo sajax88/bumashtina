@@ -106,7 +106,7 @@
             </table>
 
             <div class="alert alert-info" style="margin: 10px 0;">
-                <p>Проверете тези суми при попълване на годишната данъчна декларация.</p>
+                <p><b>Проверете тези суми при попълване на годишната данъчна декларация</b>.</p>
                 <p>Осигуровки: <b class={getPaymentClass(alignmentResult.SocialSecurityReallyPaidCents, alignmentResult.RecalculatedSocialSecurityCents)}>
                     {getPaymentText(
                         alignmentResult.SocialSecurityReallyPaidCents,
@@ -125,6 +125,8 @@
                 <p>Разликата се доплаща до 30 април. Надвнесеното се приспада от бъдещите задължения или се възстановява:
                     търсете "Възстановяване на надвнесени суми" в портала на НАП.</p>
 
+                <p>Сумите са изчислени въз основата на въведените данни.
+                    При наличие на други доходи, данъчни облекчения и т.н. финалното изравняване при подаване на годишната декларация може да изглежда различно.</p>
             </div>
 
             <table class="table">
