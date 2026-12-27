@@ -26,8 +26,8 @@ export function GenerateDeclarationOne(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['GenerateDeclarationOne'](arg1, arg2, arg3, arg4);
 }
 
-export function GenerateDeclarationSix(arg1, arg2) {
-  return window['go']['main']['App']['GenerateDeclarationSix'](arg1, arg2);
+export function GenerateDeclarationSix(arg1, arg2, arg3) {
+  return window['go']['main']['App']['GenerateDeclarationSix'](arg1, arg2, arg3);
 }
 
 export function GetActiveMonthsNumber(arg1) {

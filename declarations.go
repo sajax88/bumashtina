@@ -171,9 +171,14 @@ func buildDeclarationOneFile(fields []string) ([]byte, error) {
 	return []byte(result), nil
 }
 
-func MakeDeclarationSix(year int, u UserConfig, sums SocialSecurityParts) ([]byte, error) {
+func MakeDeclarationSix(year int, u UserConfig, sums SocialSecurityParts, isCorrectionDecl6 bool) ([]byte, error) {
 	endSymbol := ""
 	fullName := strings.ToUpper(u.FirstName + " " + u.MiddleName + " " + u.LastName)
+
+	correctionCode := "0"
+	if isCorrectionDecl6 {
+		correctionCode = "1"
+	}
 
 	fields := []string{
 		u.Egn,
@@ -185,7 +190,7 @@ func MakeDeclarationSix(year int, u UserConfig, sums SocialSecurityParts) ([]byt
 		"13",
 		fmt.Sprintf("%d", year),
 		"",
-		"0",
+		correctionCode, // Код корекция: 1 - коригиране
 		"",
 		fmt.Sprintf("%.2f", float64(sums.PensionPartOneCents)/float64(MoneyDivider)),
 		"",

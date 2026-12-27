@@ -106,7 +106,6 @@
             </table>
 
             <div class="alert alert-info" style="margin: 10px 0;">
-                <p>Проверете тези суми при попълване на годишната данъчна декларация.</p>
                 <p>Осигуровки: <b class={getPaymentClass(alignmentResult.SocialSecurityReallyPaidCents, alignmentResult.RecalculatedSocialSecurityCents)}>
                     {getPaymentText(
                         alignmentResult.SocialSecurityReallyPaidCents,
@@ -125,17 +124,20 @@
                 <p>Разликата се доплаща до 30 април. Надвнесеното се приспада от бъдещите задължения или се възстановява:
                     търсете "Възстановяване на надвнесени суми" в портала на НАП.</p>
 
+                <p><b>Сумите са изчислени въз основата на въведените данни.
+                    При наличие на други доходи, данъчни облекчения и т.н. финалното изравняване при подаване на годишната декларация може да изглежда различно.</b></p>
             </div>
 
             <table class="table">
                 <thead>
                 <tr>
                     <th>Месец</th>
-                    <th>Брутен доход, EUR</th>
-                    <th>Среден облагаем доход, EUR</th>
-                    <th>Изравнен осигурителен доход, EUR</th>
-                    <th>Изравнени осигуровки, EUR</th>
-                    <th>Платени осигуровки, EUR</th>
+                    <th>Брутен доход</th>
+                    <th>Доход минус разходи</th>
+                    <th>Среден облагаем доход</th>
+                    <th>Изравнен осигурителен доход</th>
+                    <th>Изравнени осигуровки</th>
+                    <th>Платени осигуровки</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -143,6 +145,7 @@
                     <tr>
                         <td>{month.Month}</td>
                         <td>{numberWithSpaces(month.GrossIncomeCents / MONEY_DIVIDER)}</td>
+                        <td>{numberWithSpaces(month.IncomeMinusExpenses / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.AverageTaxedIncomeCents / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.FinalSocSecIncomeCents / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.RecalculatedSocialSecurityCents / MONEY_DIVIDER)}</td>

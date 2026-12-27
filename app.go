@@ -406,41 +406,48 @@ func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool, isO
 	return res
 }
 
-func (a *App) PreviewDeclarationSix(year int) SocialSecurityParts {
-	sums := SocialSecurityParts{}
+func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
+	d := DeclarationSixData{SocialSecurityParts{}, SocialSecurityParts{}, map[int16]SocialSecurityParts{}}
+
 	rows, err := GetDataFromFileForYear(a, year)
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
-		return sums
+		return d
 	}
 
 	personalData := a.LoadUserConfig()
 	if !personalData.isPopulated() {
 		ShowWarningDialog(a.ctx, "", "Попълнете личните си данни за да генерирате декларацията")
-		return sums
+		return d
 	}
 
 	if len(rows) == 0 {
 		ShowWarningDialog(a.ctx, "", "Няма въведени данни")
-		return sums
+		return d
 	}
+
+	sums := SocialSecurityParts{}
 
 	for _, f := range rows {
+		if f.IsMonthSkipped {
+			continue
+		}
+
 		paidSums := f.SocialSecurityReallyPaidParts
-		sums.PensionPartOneCents += paidSums.PensionPartOneCents
-		sums.PensionPartTwoCents += paidSums.PensionPartTwoCents
-		sums.HealthInsuranceCents += paidSums.HealthInsuranceCents
+		sums.PensionPartOneCents += paidSums.PensionPartOneCents   // ДОО
+		sums.PensionPartTwoCents += paidSums.PensionPartTwoCents   // ДЗПО
+		sums.HealthInsuranceCents += paidSums.HealthInsuranceCents // НЗОК
+
+		d.ByMonth[f.Month] = paidSums
 	}
 
-	if sums.PensionPartOneCents == 0 {
-		ShowWarningDialog(a.ctx, "", "Няма данни за платени осигуровки")
-		return sums
-	}
+	d.SocialSecurityParts = sums
+	d.Aligned = GetAlignedSocialSecurityForDeclarationSix(rows)
 
-	return sums
+	return d
 }
 
-func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts) string {
+func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts, isCorrectionDecl6 bool) string {
 	var res string
 
 	personalData := a.LoadUserConfig()
@@ -454,13 +461,18 @@ func (a *App) GenerateDeclarationSix(year int, sums SocialSecurityParts) string 
 		return ""
 	}
 
-	content, err := MakeDeclarationSix(year, personalData, sums)
+	content, err := MakeDeclarationSix(year, personalData, sums, isCorrectionDecl6)
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""
 	}
 
-	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_6_%d", year))
+	postfix := ""
+	if isCorrectionDecl6 {
+		postfix = "_correction"
+	}
+
+	res, err = a.SaveDeclarationToFile(content, fmt.Sprintf("Declaration_6_%d%s", year, postfix))
 	if err != nil {
 		ShowErrorDialog(a.ctx, "", err.Error())
 		return ""

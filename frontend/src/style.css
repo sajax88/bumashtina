@@ -109,13 +109,15 @@ fieldset {
     padding: 10px 0 0 0;
 }
 
-.input-box .checkbox-group input[type="checkbox"] {
+.input-box .checkbox-group input[type="checkbox"],
+#declaration-six-buttons input[type="checkbox"] {
     width: 18px;
     height: 18px;
     vertical-align: middle;
 }
 
-.input-box label.checkbox-label {
+.input-box label.checkbox-label,
+#declaration-six-buttons label.checkbox-label {
     vertical-align: middle;
     display: inline-block;
     padding-right: 0;

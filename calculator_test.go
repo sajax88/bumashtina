@@ -452,7 +452,7 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 			Months:                          []MonthlyAlignmentResult(nil),
 		}
 
-		assert.Equal(t, result, expected)
+		assert.Equal(t, expected, result)
 	})
 
 	t.Run("Exact calculation, income between limits, no alignment needed", func(t *testing.T) {
@@ -491,25 +491,33 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 			ExpensesPercentage:              25.0,
 			Months: []MonthlyAlignmentResult{
 				{
-					Month:                           9,
-					GrossIncomeCents:                100000,
-					AverageTaxedIncomeCents:         112500, // (75000 + 150000) / 2
-					FinalSocSecIncomeCents:          112500, // Clamped between min/max
-					PaidSocialSecurityCents:         20850,
-					RecalculatedSocialSecurityCents: 31275, // 14.8% + 5% + 8% of 112500
+					Month:                            9,
+					GrossIncomeCents:                 100000,
+					IncomeMinusExpenses:              75000,
+					AverageTaxedIncomeCents:          112500, // (75000 + 150000) / 2
+					FinalSocSecIncomeCents:           112500, // Clamped between min/max
+					PaidSocialSecurityCents:          20850,
+					RecalculatedSocialSecurityCents:  31275, // 14.8% + 5% + 8% of 112500
+					RecalculatedPensionPartOneCents:  16650,
+					RecalculatedPensionPartTwoCents:  5625,
+					RecalculatedHealthInsuranceCents: 9000,
 				},
 				{
-					Month:                           12,
-					GrossIncomeCents:                200000,
-					AverageTaxedIncomeCents:         112500,
-					FinalSocSecIncomeCents:          112500,
-					PaidSocialSecurityCents:         41700,
-					RecalculatedSocialSecurityCents: 31275, // 14.8% + 5% + 8% of 112500
+					Month:                            12,
+					GrossIncomeCents:                 200000,
+					IncomeMinusExpenses:              150000,
+					AverageTaxedIncomeCents:          112500,
+					FinalSocSecIncomeCents:           112500,
+					PaidSocialSecurityCents:          41700,
+					RecalculatedSocialSecurityCents:  31275, // 14.8% + 5% + 8% of 112500
+					RecalculatedPensionPartOneCents:  16650,
+					RecalculatedPensionPartTwoCents:  5625,
+					RecalculatedHealthInsuranceCents: 9000,
 				},
 			},
 		}
 
-		assert.Equal(t, result, expected)
+		assert.Equal(t, expected, result)
 	})
 
 	t.Run("Minimal insurance income, big alignment", func(t *testing.T) {
@@ -556,33 +564,45 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 			ExpensesPercentage:              25.0,
 			Months: []MonthlyAlignmentResult{
 				{
-					Month:                           9,
-					GrossIncomeCents:                200000,
-					AverageTaxedIncomeCents:         150000,
-					FinalSocSecIncomeCents:          150000,
-					PaidSocialSecurityCents:         15309,
-					RecalculatedSocialSecurityCents: 41700,
+					Month:                            9,
+					GrossIncomeCents:                 200000,
+					IncomeMinusExpenses:              150000,
+					AverageTaxedIncomeCents:          150000,
+					FinalSocSecIncomeCents:           150000,
+					PaidSocialSecurityCents:          15309,
+					RecalculatedSocialSecurityCents:  41700,
+					RecalculatedPensionPartOneCents:  22200,
+					RecalculatedPensionPartTwoCents:  7500,
+					RecalculatedHealthInsuranceCents: 12000,
 				},
 				{
-					Month:                           11,
-					GrossIncomeCents:                200000,
-					AverageTaxedIncomeCents:         150000,
-					FinalSocSecIncomeCents:          150000,
-					PaidSocialSecurityCents:         15309,
-					RecalculatedSocialSecurityCents: 41700,
+					Month:                            11,
+					GrossIncomeCents:                 200000,
+					IncomeMinusExpenses:              150000,
+					AverageTaxedIncomeCents:          150000,
+					FinalSocSecIncomeCents:           150000,
+					PaidSocialSecurityCents:          15309,
+					RecalculatedSocialSecurityCents:  41700,
+					RecalculatedPensionPartOneCents:  22200,
+					RecalculatedPensionPartTwoCents:  7500,
+					RecalculatedHealthInsuranceCents: 12000,
 				},
 				{
-					Month:                           12,
-					GrossIncomeCents:                200000,
-					AverageTaxedIncomeCents:         150000,
-					FinalSocSecIncomeCents:          150000,
-					PaidSocialSecurityCents:         15309,
-					RecalculatedSocialSecurityCents: 41700,
+					Month:                            12,
+					GrossIncomeCents:                 200000,
+					IncomeMinusExpenses:              150000,
+					AverageTaxedIncomeCents:          150000,
+					FinalSocSecIncomeCents:           150000,
+					PaidSocialSecurityCents:          15309,
+					RecalculatedSocialSecurityCents:  41700,
+					RecalculatedPensionPartOneCents:  22200,
+					RecalculatedPensionPartTwoCents:  7500,
+					RecalculatedHealthInsuranceCents: 12000,
 				},
 			},
 		}
 
-		assert.Equal(t, result, expected)
+		assert.Equal(t, expected, result)
 	})
 
 	t.Run("Paid too much, overpayment left", func(t *testing.T) {
@@ -621,25 +641,33 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 			ExpensesPercentage:              25.0,
 			Months: []MonthlyAlignmentResult{
 				{
-					Month:                           9,
-					GrossIncomeCents:                100000,
-					AverageTaxedIncomeCents:         112500, // (75000 + 150000) / 2
-					FinalSocSecIncomeCents:          112500, // Clamped between min/max
-					PaidSocialSecurityCents:         58703,
-					RecalculatedSocialSecurityCents: 31275, // 14.8% + 5% + 8% of 112500
+					Month:                            9,
+					GrossIncomeCents:                 100000,
+					IncomeMinusExpenses:              75000,
+					AverageTaxedIncomeCents:          112500, // (75000 + 150000) / 2
+					FinalSocSecIncomeCents:           112500, // Clamped between min/max
+					PaidSocialSecurityCents:          58703,
+					RecalculatedSocialSecurityCents:  31275, // 14.8% + 5% + 8% of 112500
+					RecalculatedPensionPartOneCents:  16650,
+					RecalculatedPensionPartTwoCents:  5625,
+					RecalculatedHealthInsuranceCents: 9000,
 				},
 				{
-					Month:                           12,
-					GrossIncomeCents:                200000,
-					AverageTaxedIncomeCents:         112500,
-					FinalSocSecIncomeCents:          112500,
-					PaidSocialSecurityCents:         58703,
-					RecalculatedSocialSecurityCents: 31275, // 14.8% + 5% + 8% of 112500
+					Month:                            12,
+					GrossIncomeCents:                 200000,
+					IncomeMinusExpenses:              150000,
+					AverageTaxedIncomeCents:          112500,
+					FinalSocSecIncomeCents:           112500,
+					PaidSocialSecurityCents:          58703,
+					RecalculatedSocialSecurityCents:  31275, // 14.8% + 5% + 8% of 112500
+					RecalculatedPensionPartOneCents:  16650,
+					RecalculatedPensionPartTwoCents:  5625,
+					RecalculatedHealthInsuranceCents: 9000,
 				},
 			},
 		}
 
-		assert.Equal(t, result, expected)
+		assert.Equal(t, expected, result)
 	})
 
 	t.Run("Max insurance threshold raised", func(t *testing.T) {
@@ -652,7 +680,7 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 				Month:                         9,
 				MonthIncomeCents:              400000,
 				ExpensesCents:                 100000,
-				SocialSecurityReallyPaidCents: 58703,   // For nax insurance income, old
+				SocialSecurityReallyPaidCents: 58703,   // For max insurance income, old
 				TaxesReallyPaidCents:          24130,   // 3rd quarter
 				TaxesConfig:                   config1, // Here the threshold is 211164, we stop at it and
 			},
@@ -681,24 +709,78 @@ func TestGetYearlyAlignmentResult(t *testing.T) {
 			ExpensesPercentage:              25.0,
 			Months: []MonthlyAlignmentResult{
 				{
-					Month:                           9,
-					GrossIncomeCents:                400000,
-					AverageTaxedIncomeCents:         300000,
-					FinalSocSecIncomeCents:          211164, // Old max income limit
-					PaidSocialSecurityCents:         58703,
-					RecalculatedSocialSecurityCents: 58703, // Stays on max threshold for that month
+					Month:                            9,
+					GrossIncomeCents:                 400000,
+					IncomeMinusExpenses:              300000,
+					AverageTaxedIncomeCents:          300000,
+					FinalSocSecIncomeCents:           211164, // Old max income limit
+					PaidSocialSecurityCents:          58703,
+					RecalculatedSocialSecurityCents:  58703, // Stays on max threshold for that month
+					RecalculatedPensionPartOneCents:  31252,
+					RecalculatedPensionPartTwoCents:  10558,
+					RecalculatedHealthInsuranceCents: 16893,
 				},
 				{
-					Month:                           12,
-					GrossIncomeCents:                400000,
-					AverageTaxedIncomeCents:         300000,
-					FinalSocSecIncomeCents:          230000, // New max income limit
-					PaidSocialSecurityCents:         63940,
-					RecalculatedSocialSecurityCents: 63940, // Stays on max threshold for that month
+					Month:                            12,
+					GrossIncomeCents:                 400000,
+					IncomeMinusExpenses:              300000,
+					AverageTaxedIncomeCents:          300000,
+					FinalSocSecIncomeCents:           230000, // New max income limit
+					PaidSocialSecurityCents:          63940,
+					RecalculatedSocialSecurityCents:  63940, // Stays on max threshold for that month
+					RecalculatedPensionPartOneCents:  34040,
+					RecalculatedPensionPartTwoCents:  11500,
+					RecalculatedHealthInsuranceCents: 18400,
 				},
 			},
 		}
 
-		assert.Equal(t, result, expected)
+		assert.Equal(t, expected, result)
+	})
+}
+
+func TestGetAlignedSocialSecurityForDeclarationSix(t *testing.T) {
+	baseConfig := TaxesConfig{
+		MinInsuranceIncomeCents:   55066,
+		MaxInsuranceIncomeCents:   211164,
+		ExpensesPercentage:        25.0,
+		TaxPercentage:             10.0,
+		HealthInsurancePercentage: 8.0,
+		PensionPercentagePartOne:  14.8,
+		PensionPercentagePartTwo:  5.0,
+	}
+
+	t.Run("Yearly Alignment basic", func(t *testing.T) {
+		config := baseConfig
+
+		var forms = []IncomeForm{
+			{
+				Month:                         1,
+				MonthIncomeCents:              400000,
+				ExpensesCents:                 100000,
+				SocialSecurityReallyPaidCents: 15309, // Paid for minimal taxed income
+				TaxesReallyPaidCents:          0,
+				TaxesConfig:                   config,
+			},
+			{
+				Month:                         2,
+				MonthIncomeCents:              400000,
+				ExpensesCents:                 100000,
+				SocialSecurityReallyPaidCents: 15309, // Paid for minimal taxed income
+				TaxesReallyPaidCents:          0,
+				TaxesConfig:                   config,
+			},
+		}
+
+		result := GetAlignedSocialSecurityForDeclarationSix(forms)
+
+		// Expected: payment by max taxed income 211164
+		expected := SocialSecurityParts{
+			PensionPartOneCents:  62504, // 31252 * 2
+			PensionPartTwoCents:  21116, // 10558 * 2
+			HealthInsuranceCents: 33786, // 16893 * 2
+		}
+
+		assert.Equal(t, expected, result)
 	})
 }

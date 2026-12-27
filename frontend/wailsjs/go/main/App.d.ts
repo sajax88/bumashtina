@@ -14,7 +14,7 @@ export function ExportData():Promise<string>;
 
 export function GenerateDeclarationOne(arg1:number,arg2:number,arg3:boolean,arg4:boolean):Promise<string>;
 
-export function GenerateDeclarationSix(arg1:number,arg2:main.SocialSecurityParts):Promise<string>;
+export function GenerateDeclarationSix(arg1:number,arg2:main.SocialSecurityParts,arg3:boolean):Promise<string>;
 
 export function GetActiveMonthsNumber(arg1:number):Promise<number>;
 
@@ -36,7 +36,7 @@ export function LoadUserConfig():Promise<main.UserConfig>;
 
 export function LoadWorkDaysForMonth(arg1:main.IncomeForm):Promise<main.WorkDaysParts>;
 
-export function PreviewDeclarationSix(arg1:number):Promise<main.SocialSecurityParts>;
+export function PreviewDeclarationSix(arg1:number):Promise<main.DeclarationSixData>;
 
 export function SaveDeclarationToFile(arg1:Array<number>,arg2:string):Promise<string>;
 
