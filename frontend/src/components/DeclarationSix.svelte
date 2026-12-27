@@ -12,12 +12,14 @@
         PensionPartOne: 0,
         PensionPartTwo: 0,
         HealthInsurance: 0,
+        Total: "0",
     };
 
     let declSixAlignedValues = {
         PensionPartOne: 0,
         PensionPartTwo: 0,
         HealthInsurance: 0,
+        Total: "0",
     };
 
     let declarationSixResult = "";
@@ -35,15 +37,19 @@
 
     function previewDeclarationSix(): void {
         PreviewDeclarationSix(declarationSixForm.Year).then(function (result) {
-            if (result.SocialSecurityParts.PensionPartOneCents) {
+            if (result.SocialSecurityParts.PensionPartOneCents || result.Aligned.PensionPartOneCents) {
                 declarationSixValues.PensionPartOne = result.SocialSecurityParts.PensionPartOneCents / MONEY_DIVIDER
                 declarationSixValues.PensionPartTwo = result.SocialSecurityParts.PensionPartTwoCents / MONEY_DIVIDER
                 declarationSixValues.HealthInsurance = result.SocialSecurityParts.HealthInsuranceCents / MONEY_DIVIDER
+
+                calculateDeclSixSum()
 
                 // Yearly alignment
                 declSixAlignedValues.PensionPartOne = result.Aligned.PensionPartOneCents / MONEY_DIVIDER
                 declSixAlignedValues.PensionPartTwo = result.Aligned.PensionPartTwoCents / MONEY_DIVIDER
                 declSixAlignedValues.HealthInsurance = result.Aligned.HealthInsuranceCents / MONEY_DIVIDER
+
+                declSixAlignedValues.Total = (declSixAlignedValues.PensionPartOne + declSixAlignedValues.PensionPartTwo + declSixAlignedValues.HealthInsurance).toFixed(2)
 
                 byMonth = result.ByMonth
             }
@@ -52,14 +58,21 @@
 
     function fillSumPensionPartOne() {
         declarationSixValues.PensionPartOne = declSixAlignedValues.PensionPartOne
+        calculateDeclSixSum()
     }
 
     function fillSumPensionPartTwo() {
         declarationSixValues.PensionPartTwo = declSixAlignedValues.PensionPartTwo
+        calculateDeclSixSum()
     }
 
     function fillSumHealthInsurance() {
         declarationSixValues.HealthInsurance = declSixAlignedValues.HealthInsurance
+        calculateDeclSixSum()
+    }
+
+    function calculateDeclSixSum() {
+        declarationSixValues.Total = (declarationSixValues.PensionPartOne + declarationSixValues.PensionPartTwo + declarationSixValues.HealthInsurance).toFixed(2)
     }
 
     function generateDeclarationSix(): void {
@@ -151,6 +164,11 @@
                                 <span>{declSixAlignedValues.HealthInsurance}</span>
                                     {/if}
                             </td>
+                        </tr>
+                        <tr>
+                            <td>Общо:</td>
+                            <td>{numberWithSpaces(declarationSixValues.Total)}</td>
+                            <td style="padding-left:52px">{numberWithSpaces(declSixAlignedValues.Total)}</td>
                         </tr>
 
                     </table>

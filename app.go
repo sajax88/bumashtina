@@ -442,12 +442,6 @@ func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
 	}
 
 	d.SocialSecurityParts = sums
-
-	if sums.PensionPartOneCents == 0 {
-		ShowWarningDialog(a.ctx, "", "Няма данни за платени осигуровки")
-		return d
-	}
-
 	d.Aligned = GetAlignedSocialSecurityForDeclarationSix(rows)
 
 	return d
