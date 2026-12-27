@@ -448,7 +448,7 @@ func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
 		return d
 	}
 
-	d.Aligned = GetAlignedSocialSecurityForDeclarationSix(rows, a.LoadSettingsConfig())
+	d.Aligned = GetAlignedSocialSecurityForDeclarationSix(rows)
 
 	return d
 }

@@ -359,8 +359,7 @@ func getMonthlyAlignmentResult(f IncomeForm, averageMonthlyTaxedIncome int64) Mo
 }
 
 // Social Security for the year split by fonds
-func GetAlignedSocialSecurityForDeclarationSix(forms []IncomeForm, settings Settings) SocialSecurityParts {
-	// TODO: unit tests
+func GetAlignedSocialSecurityForDeclarationSix(forms []IncomeForm) SocialSecurityParts {
 	aligned := SocialSecurityParts{}
 	yearlyAlignmentResult := GetYearlyAlignmentResult(forms)
 	var pensionPartOne int64
