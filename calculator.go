@@ -44,6 +44,7 @@ type SocialSecurityParts struct {
 
 type DeclarationSixData struct {
 	SocialSecurityParts SocialSecurityParts
+	Aligned             SocialSecurityParts // Sums after yearly alignment
 	ByMonth             map[int16]SocialSecurityParts
 }
 
@@ -239,10 +240,16 @@ func CalculateAdvanceTaxForThreeMonths(forms []IncomeForm, result *CalculatedTax
 type MonthlyAlignmentResult struct {
 	Month                           int16
 	GrossIncomeCents                int64
+	IncomeMinusExpenses             int64
 	AverageTaxedIncomeCents         int64
 	FinalSocSecIncomeCents          int64
 	PaidSocialSecurityCents         int64
 	RecalculatedSocialSecurityCents int64
+
+	// RecalculatedSocialSecurityCents split by fonds
+	RecalculatedPensionPartOneCents  int64
+	RecalculatedPensionPartTwoCents  int64
+	RecalculatedHealthInsuranceCents int64
 }
 
 type YearlyAlignmentResult struct {
@@ -333,14 +340,43 @@ func getMonthlyAlignmentResult(f IncomeForm, averageMonthlyTaxedIncome int64) Mo
 	// Re-calculate the social security for the new taxed income
 	CalculateSocialSecurity(&alignedForm)
 
+	expensesCents := int64(math.Round(float64(f.MonthIncomeCents) * f.TaxesConfig.ExpensesPercentage / 100))
+
 	monthlyResult := MonthlyAlignmentResult{
-		Month:                           f.Month,
-		GrossIncomeCents:                f.MonthIncomeCents,
-		AverageTaxedIncomeCents:         averageMonthlyTaxedIncome,
-		FinalSocSecIncomeCents:          insuranceIncome,
-		PaidSocialSecurityCents:         f.SocialSecurityReallyPaidCents,
-		RecalculatedSocialSecurityCents: alignedForm.SocialSecurityToPayCents,
+		Month:                            f.Month,
+		GrossIncomeCents:                 f.MonthIncomeCents,
+		IncomeMinusExpenses:              f.MonthIncomeCents - expensesCents,
+		AverageTaxedIncomeCents:          averageMonthlyTaxedIncome,
+		FinalSocSecIncomeCents:           insuranceIncome,
+		PaidSocialSecurityCents:          f.SocialSecurityReallyPaidCents,
+		RecalculatedSocialSecurityCents:  alignedForm.SocialSecurityToPayCents,
+		RecalculatedPensionPartOneCents:  alignedForm.SocialSecurityToPayParts.PensionPartOneCents,
+		RecalculatedPensionPartTwoCents:  alignedForm.SocialSecurityToPayParts.PensionPartTwoCents,
+		RecalculatedHealthInsuranceCents: alignedForm.SocialSecurityToPayParts.HealthInsuranceCents,
 	}
 
 	return monthlyResult
+}
+
+// Social Security for the year split by fonds
+func GetAlignedSocialSecurityForDeclarationSix(forms []IncomeForm, settings Settings) SocialSecurityParts {
+	// TODO: unit tests
+	aligned := SocialSecurityParts{}
+	yearlyAlignmentResult := GetYearlyAlignmentResult(forms)
+	var pensionPartOne int64
+	var pensionPartTwo int64
+	var healthInsurance int64
+
+	// Split by fonds, calculate month by month
+	for _, m := range yearlyAlignmentResult.Months {
+		pensionPartOne += m.RecalculatedPensionPartOneCents
+		pensionPartTwo += m.RecalculatedPensionPartTwoCents
+		healthInsurance += m.RecalculatedHealthInsuranceCents
+	}
+
+	aligned.PensionPartOneCents = pensionPartOne
+	aligned.PensionPartTwoCents = pensionPartTwo
+	aligned.HealthInsuranceCents = healthInsurance
+
+	return aligned
 }

@@ -407,7 +407,7 @@ func (a *App) GenerateDeclarationOne(month int, year int, isCorrection bool, isO
 }
 
 func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
-	d := DeclarationSixData{SocialSecurityParts{}, map[int16]SocialSecurityParts{}}
+	d := DeclarationSixData{SocialSecurityParts{}, SocialSecurityParts{}, map[int16]SocialSecurityParts{}}
 
 	rows, err := GetDataFromFileForYear(a, year)
 	if err != nil {
@@ -447,6 +447,8 @@ func (a *App) PreviewDeclarationSix(year int) DeclarationSixData {
 		ShowWarningDialog(a.ctx, "", "Няма данни за платени осигуровки")
 		return d
 	}
+
+	d.Aligned = GetAlignedSocialSecurityForDeclarationSix(rows, a.LoadSettingsConfig())
 
 	return d
 }

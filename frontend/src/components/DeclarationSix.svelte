@@ -1,5 +1,5 @@
 <script lang="ts">
-    import {BookText, Check, CircleCheck, Eye, EyeOff, InfoIcon, Save} from "lucide-svelte";
+    import {BookText, Check, CircleCheck, Eye, EyeOff, InfoIcon, Save, ArrowBigLeft} from "lucide-svelte";
     import {GenerateDeclarationSix, PreviewDeclarationSix} from "../../wailsjs/go/main/App";
     import {MONEY_DIVIDER} from "../constants";
     import {moneyToCents} from "../functions";
@@ -13,6 +13,13 @@
         PensionPartTwo: 0,
         HealthInsurance: 0,
     };
+
+    let declSixAlignedValues = {
+        PensionPartOne: 0,
+        PensionPartTwo: 0,
+        HealthInsurance: 0,
+    };
+
     let declarationSixResult = "";
 
     let declarationSixForm = {
@@ -33,9 +40,26 @@
                 declarationSixValues.PensionPartTwo = result.SocialSecurityParts.PensionPartTwoCents / MONEY_DIVIDER
                 declarationSixValues.HealthInsurance = result.SocialSecurityParts.HealthInsuranceCents / MONEY_DIVIDER
 
+                // Yearly alignment
+                declSixAlignedValues.PensionPartOne = result.Aligned.PensionPartOneCents / MONEY_DIVIDER
+                declSixAlignedValues.PensionPartTwo = result.Aligned.PensionPartTwoCents / MONEY_DIVIDER
+                declSixAlignedValues.HealthInsurance = result.Aligned.HealthInsuranceCents / MONEY_DIVIDER
+
                 byMonth = result.ByMonth
             }
         });
+    }
+
+    function fillSumPensionPartOne() {
+        declarationSixValues.PensionPartOne = declSixAlignedValues.PensionPartOne
+    }
+
+    function fillSumPensionPartTwo() {
+        declarationSixValues.PensionPartTwo = declSixAlignedValues.PensionPartTwo
+    }
+
+    function fillSumHealthInsurance() {
+        declarationSixValues.HealthInsurance = declSixAlignedValues.HealthInsurance
     }
 
     function generateDeclarationSix(): void {
@@ -71,39 +95,65 @@
                 </button>
             </div>
 
-            {#if declarationSixValues.PensionPartOne}
+            {#if declarationSixValues.PensionPartOne || declSixAlignedValues.PensionPartOne}
                 <div class="alert alert-info" id="declaration-six-result">
 
-                    <div class="paid-insurance-row">Дължими осигурителни вноски:</div>
+                    <div>Дължими осигурителни вноски</div>
+                    <p>
+                    <small>
+                        По дефолт в полета са въведени вече платените суми.
+                        Можете да ги промените ръчно или да ги попълните от изравнените суми за годината (в дясната колона) като натиснете стрелкичка.
+                    </small>
+                    </p>
+                    <table id="decl-6-preview-table">
+                        <tr>
+                            <td>ДОО:</td>
+                            <td>
+                                <input
+                                        class="paid-insurance-input" type="text"
+                                        bind:value={declarationSixValues.PensionPartOne} />
+                            </td>
+                            <td>
+                                {#if declSixAlignedValues.PensionPartOne}
+                                    <button on:click={fillSumPensionPartOne} class="fill-sum btn btn-small">
+                                        <ArrowBigLeft color="#444" size="16"/>
+                                    </button>
+                                    <span>{declSixAlignedValues.PensionPartOne}</span>
+                                {/if}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>ДЗПО:</td>
+                            <td>
+                                <input
+                                        class="paid-insurance-input" type="text"
+                                        bind:value={declarationSixValues.PensionPartTwo}/>
+                            </td>
+                            <td>
+                                {#if declSixAlignedValues.PensionPartTwo}
+                                    <button on:click={fillSumPensionPartTwo} class="fill-sum btn btn-small">
+                                        <ArrowBigLeft color="#444" size="16"/>
+                                    </button>
+                                    <span>{declSixAlignedValues.PensionPartTwo}</span>
+                                {/if}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>НЗОК:</td>
+                            <td>
+                                <input
+                                        class="paid-insurance-input" type="text"
+                                        bind:value={declarationSixValues.HealthInsurance}/>
+                            </td>
+                            <td>
+                                {#if declSixAlignedValues.HealthInsurance}
+                                <button on:click={fillSumHealthInsurance} class="fill-sum btn btn-small"><ArrowBigLeft color="#444" size="16"/></button>
+                                <span>{declSixAlignedValues.HealthInsurance}</span>
+                                    {/if}
+                            </td>
+                        </tr>
 
-                    <div class="paid-insurance-row">
-                        <label class="paid-insurance-label">ДОО: </label><input
-                            class="paid-insurance-input" type="text"
-                            bind:value={declarationSixValues.PensionPartOne}
-                    />
-
-
-                        <button class="btn btn-small" id="button-view-declaration-six-table"
-                                on:click={toggleDeclarationSixMonthlyTable}>
-
-                            <span>
-                                {#if isTableByMonthDisplayed}<EyeOff color="#444" size="16"/>{:else}<Eye color="#444"
-                                                                                                         size="16"/>{/if}Данни по месеци
-                            </span>
-                        </button>
-                    </div>
-                    <div class="paid-insurance-row">
-                        <label class="paid-insurance-label">ДЗПО: </label><input
-                            class="paid-insurance-input" type="text"
-                            bind:value={declarationSixValues.PensionPartTwo}
-                    />
-                    </div>
-                    <div class="paid-insurance-row">
-                        <label class="paid-insurance-label">НЗОК: </label><input
-                            class="paid-insurance-input" type="text"
-                            bind:value={declarationSixValues.HealthInsurance}
-                    />
-                    </div>
+                    </table>
 
                     <div id="declaration-six-buttons">
 
@@ -113,8 +163,10 @@
                         </button>
 
 
-                        <input id="isCorrectionDecl6" type="checkbox" bind:checked={isCorrectionDecl6} class="checkbox" />
-                        <label class='checkbox-label' id="label-decl6-correction" for="isCorrectionDecl6">Корекция</label>
+                        <input id="isCorrectionDecl6" type="checkbox" bind:checked={isCorrectionDecl6}
+                               class="checkbox"/>
+                        <label class='checkbox-label' id="label-decl6-correction"
+                               for="isCorrectionDecl6">Корекция</label>
                         <button
                                 type="button"
                                 class="info-icon-btn"
@@ -127,12 +179,25 @@
                         {#if showDecl6CorrectionInfo}
                             <div class="info-popup" transition:fade={{duration: 200}}>
                                 Коригираща декларация 6 се подава до 30 април на следваща година
-                                (след това - само с разрешение на НАП/НОИ) за <b>намаляване</b> на размера на декларирани задължения.<br>
-                                При <b>увеличаване</b> на размера на декларирано задължение <b>не се подава</b> декларация с код корекция,
-                                а се подава нова декларация, в която се попълва само размерът на установената положителна разлика за съответното задължение.
-                               </div>
+                                (след това - само с разрешение на НАП/НОИ) за <b>намаляване</b> на размера на
+                                декларирани задължения.<br>
+                                При <b>увеличаване</b> на размера на декларирано задължение <b>не се подава</b>
+                                декларация с код корекция,
+                                а се подава нова декларация, в която се попълва само размерът на установената
+                                положителна разлика за съответното задължение.
+                            </div>
                         {/if}
                     </div>
+
+                    <button class="btn btn-small" id="button-view-declaration-six-table"
+                            on:click={toggleDeclarationSixMonthlyTable}>
+
+                            <span>
+                                {#if isTableByMonthDisplayed}<EyeOff color="#444" size="16"/>{:else}<Eye color="#444"
+                                                                                                         size="16"/>{/if}
+                                Платени осигуровки по месец
+                            </span>
+                    </button>
 
                     {#if isTableByMonthDisplayed}
                         <table class="table" in:fade={{duration:300}} out:fade={{duration:800}}>
@@ -158,7 +223,7 @@
                             </tbody>
                         </table>
                     {/if}
-                </div>
+                    </div>
             {/if}
 
             {#if declarationSixResult}
@@ -181,23 +246,25 @@
     }
 
     .paid-insurance-input {
-        width: 60px;
-    }
-
-    label.paid-insurance-label {
-        width: 50px;
-    }
-
-    .paid-insurance-row {
-        padding-bottom: 5px;
+        width: 65px;
     }
 
     #declaration-six-buttons {
-        margin: 15px 0;
+        margin: 15px 0 20px 0;
     }
 
     #button-generate-declaration {
         margin-right: 10px;
     }
 
+    #button-view-declaration-six-table span {
+        font-size: 0.9em;
+    }
+
+    button.fill-sum.btn-small {
+        line-height:12px;
+        padding:6px 2px 6px 6px;
+        text-align: center;
+        margin-right: 8px;
+    }
 </style>

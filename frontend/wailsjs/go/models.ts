@@ -94,6 +94,7 @@ export namespace main {
 	}
 	export class DeclarationSixData {
 	    SocialSecurityParts: SocialSecurityParts;
+	    Aligned: SocialSecurityParts;
 	    ByMonth: Record<number, SocialSecurityParts>;
 	
 	    static createFrom(source: any = {}) {
@@ -103,6 +104,7 @@ export namespace main {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.SocialSecurityParts = this.convertValues(source["SocialSecurityParts"], SocialSecurityParts);
+	        this.Aligned = this.convertValues(source["Aligned"], SocialSecurityParts);
 	        this.ByMonth = this.convertValues(source["ByMonth"], SocialSecurityParts, true);
 	    }
 	
@@ -205,10 +207,14 @@ export namespace main {
 	export class MonthlyAlignmentResult {
 	    Month: number;
 	    GrossIncomeCents: number;
+	    IncomeMinusExpenses: number;
 	    AverageTaxedIncomeCents: number;
 	    FinalSocSecIncomeCents: number;
 	    PaidSocialSecurityCents: number;
 	    RecalculatedSocialSecurityCents: number;
+	    RecalculatedPensionPartOneCents: number;
+	    RecalculatedPensionPartTwoCents: number;
+	    RecalculatedHealthInsuranceCents: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new MonthlyAlignmentResult(source);
@@ -218,10 +224,14 @@ export namespace main {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.Month = source["Month"];
 	        this.GrossIncomeCents = source["GrossIncomeCents"];
+	        this.IncomeMinusExpenses = source["IncomeMinusExpenses"];
 	        this.AverageTaxedIncomeCents = source["AverageTaxedIncomeCents"];
 	        this.FinalSocSecIncomeCents = source["FinalSocSecIncomeCents"];
 	        this.PaidSocialSecurityCents = source["PaidSocialSecurityCents"];
 	        this.RecalculatedSocialSecurityCents = source["RecalculatedSocialSecurityCents"];
+	        this.RecalculatedPensionPartOneCents = source["RecalculatedPensionPartOneCents"];
+	        this.RecalculatedPensionPartTwoCents = source["RecalculatedPensionPartTwoCents"];
+	        this.RecalculatedHealthInsuranceCents = source["RecalculatedHealthInsuranceCents"];
 	    }
 	}
 	

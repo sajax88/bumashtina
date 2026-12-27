@@ -133,11 +133,12 @@
                 <thead>
                 <tr>
                     <th>Месец</th>
-                    <th>Брутен доход, EUR</th>
-                    <th>Среден облагаем доход, EUR</th>
-                    <th>Изравнен осигурителен доход, EUR</th>
-                    <th>Изравнени осигуровки, EUR</th>
-                    <th>Платени осигуровки, EUR</th>
+                    <th>Брутен доход</th>
+                    <th>Доход минус разходи</th>
+                    <th>Среден облагаем доход</th>
+                    <th>Изравнен осигурителен доход</th>
+                    <th>Изравнени осигуровки</th>
+                    <th>Платени осигуровки</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -145,6 +146,7 @@
                     <tr>
                         <td>{month.Month}</td>
                         <td>{numberWithSpaces(month.GrossIncomeCents / MONEY_DIVIDER)}</td>
+                        <td>{numberWithSpaces(month.IncomeMinusExpenses / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.AverageTaxedIncomeCents / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.FinalSocSecIncomeCents / MONEY_DIVIDER)}</td>
                         <td>{numberWithSpaces(month.RecalculatedSocialSecurityCents / MONEY_DIVIDER)}</td>
